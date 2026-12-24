@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRF Barbearia demonstração</title>
+<meta name="claude:search" content="Demonstração clicável de um sistema para barbearia: agenda do dia por barbeiro, fechamento da conta com serviços e produtos, comissão de cada profissional, clientes que sumiram com mensagem pronta de WhatsApp, clube de assinatura e painel do dono. Inclui a tela de agendamento que o cliente usa pelo celular. Visual verde-escuro com cartões claros, no estilo de um sistema de gestão e agenda de salão.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f4,#0c1714);--sf:light-dark(#fff,#14241f);--ink:light-dark(#14211d,#e6eee9);--mut:light-dark(#5b6b65,#9db0a8);
+--ln:light-dark(#dfe6e2,#24382f);--g:#00463c;--gk:light-dark(#00463c,#7fd1b9);--lime:#e6f5c8;--coral:#ff6f59;--soft:light-dark(#eaf1ed,#1b2f28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--g);color:#fff;padding:14px max(4vw,16px) 0}
+.lin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;max-width:1240px;margin:auto}
+.marca{font:700 20px "Inter Tight",sans-serif}.marca small{display:block;font:500 13px Inter,sans-serif;color:var(--lime)}
+.relogio{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 12px;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:12px auto 0;scrollbar-width:none}
+nav a{flex:none;color:#e9f3ee;text-decoration:none;padding:12px 14px;border-radius:12px 12px 0 0;font-weight:500;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+.aviso{background:#fff3d4;color:#5a4300;font-size:14px;padding:8px max(4vw,16px)}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 56px}
+.tit{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tit p{margin:6px 0 0;color:var(--mut)}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+a.btn{color:var(--ink)}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.peq{min-height:36px;padding:6px 12px;font-size:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.num{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--soft);color:var(--gk)}
+.tag.cor{background:var(--coral);color:#fff}.tag.lim{background:var(--lime);color:#00463c}
+.nota{color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:16px}
+.kpi span{color:var(--mut);font-size:14px}.kpi b{display:block;font:700 28px "Inter Tight",sans-serif;margin-top:4px}
+.kpi.forte{background:var(--g);color:#fff;border-color:var(--g)}.kpi.forte span{color:var(--lime)}
+
+/* agenda */
+.agwrap{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow-x:auto}
+.ag{display:grid;min-width:560px;position:relative}
+.ag .cab{position:sticky;top:0;background:var(--sf);z-index:2;padding:12px 10px;border-bottom:1px solid var(--ln);font-weight:600;display:flex;gap:8px;align-items:center}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px "Inter Tight",sans-serif;flex:none}
+.hr{font-size:13px;color:var(--mut);padding:2px 8px;border-top:1px solid var(--ln);text-align:right}
+.cel{border-top:1px solid var(--ln);border-left:1px solid var(--ln);background:none;border-right:0;border-bottom:0;padding:0;min-height:54px}
+.cel:hover{background:var(--soft)}
+.bl{margin:3px;border-radius:10px;padding:6px 9px;font-size:14px;line-height:1.25;text-align:left;border:0;z-index:1;overflow:hidden;display:flex;flex-direction:column;gap:1px}
+.bl b{font-weight:600}.bl small{font-size:13px;opacity:.85}
+.bl.agendado{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ln)}
+.bl.confirmado{background:var(--lime);color:#00463c}
+.bl.atendendo{background:var(--coral);color:#fff}
+.bl.concluido{background:light-dark(#eef0ef,#1a2723);color:var(--mut)}
+.bl.faltou{background:repeating-linear-gradient(135deg,transparent 0 8px,light-dark(#ffe2dc,#3a201b) 8px 16px);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.bl.bloq{background:repeating-linear-gradient(135deg,transparent 0 8px,var(--soft) 8px 16px);color:var(--mut);cursor:default}
+.agora{grid-column:1/-1;height:0;border-top:2px solid var(--coral);position:relative;z-index:3;pointer-events:none}
+.agora::before{content:"agora";position:absolute;left:4px;top:-11px;background:var(--coral);color:#fff;font-size:12px;border-radius:6px;padding:0 6px}
+.leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.leg span{font-size:13px;border-radius:8px;padding:3px 10px}
+
+/* tabelas */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}
+td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top}
+td.r,th.r{text-align:right}
+.barra{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.barra i{display:block;height:100%;background:var(--g)}
+:root[data-theme=dark] .barra i{background:#7fd1b9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .barra i{background:#7fd1b9}}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:500}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+input[type=search],input[type=text],input[type=tel],select{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+.msg{background:var(--soft);border-radius:12px;padding:12px;font-size:15px;white-space:pre-wrap}
+
+/* modal */
+.fundo{position:fixed;inset:0;background:rgba(5,20,16,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.jan{background:var(--sf);border-radius:18px;padding:20px;width:min(560px,100%);max-height:calc(100% - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.jan h3{font-size:22px;margin-bottom:4px}
+.lista{display:grid;gap:8px;margin:12px 0}
+.it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--soft);border-radius:12px}
+.it button{border:0;background:none;color:var(--coral);font-weight:600;min-height:36px}
+.add{display:flex;gap:6px;flex-wrap:wrap}
+.tot{display:flex;justify-content:space-between;font:700 26px "Inter Tight",sans-serif;margin:14px 0 6px}
+.acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+label.c{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+
+/* celular do cliente */
+.cliente{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.cliente{grid-template-columns:minmax(0,1fr)}}
+.fone{background:#0f1a17;border-radius:42px;padding:12px;box-shadow:0 24px 60px rgba(0,40,30,.35);max-width:380px;margin:auto;width:100%}
+.tela{background:#fff;color:#14211d;border-radius:32px;min-height:640px;overflow:hidden;display:flex;flex-direction:column}
+.tela header{background:var(--g);color:#fff;padding:26px 20px 18px}
+.tela header b{font:700 22px "Inter Tight",sans-serif;display:block}.tela header span{color:var(--lime);font-size:14px}
+.passo{padding:16px 18px;display:grid;gap:8px;flex:1;align-content:start}
+.passo h4{margin:4px 0;font:600 16px Inter,sans-serif}
+.op{display:flex;justify-content:space-between;gap:10px;border:1px solid #dfe6e2;border-radius:14px;padding:12px 14px;background:#fff;color:#14211d;text-align:left;min-height:48px;align-items:center}
+.op.on{border-color:#00463c;box-shadow:inset 0 0 0 2px #00463c}
+.horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.horas button{border:1px solid #dfe6e2;background:#fff;color:#14211d;border-radius:10px;min-height:44px;font-weight:600}
+.horas button.on{background:#00463c;color:#fff;border-color:#00463c}
+.tela input{background:#fff;color:#14211d;border-color:#dfe6e2}
+.tela .btn.pri{width:100%}
+.voltar{border:0;background:none;color:#00463c;font-weight:600;padding:0;min-height:36px;text-align:left}
+.ok{display:grid;place-items:center;text-align:center;gap:10px;padding:40px 20px;flex:1}
+.ok .sinal{width:72px;height:72px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+ol.pq{margin:8px 0 0;padding-left:20px}ol.pq li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.r{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="lin">
+    <div class="marca">Barbearia Navalha (exemplo)<small>FRF Barbearia · demonstração</small></div>
+    <div class="relogio" id="relogio">Hoje · 14:20</div>
+  </div>
+  <nav id="nav">
+    <a href="#agenda">Agenda</a><a href="#comissoes">Comissões</a><a href="#clientes">Clientes</a><a href="#clube">Clube</a><a href="#painel">Painel do dono</a><a href="#agendar">Link do cliente</a>
+  </nav>
+</header>
+<div class="aviso">Demonstração com dados fictícios: barbearia, clientes, preços e comissões são exemplos. O relógio fica parado às 14:20 para mostrar o meio do dia.</div>
+<main id="app"></main>
+<div id="modal"></div>
+<script>
+{
+const R = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d),)/g, '.');
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const AGORA = 14 * 60 + 20, ABRE = 9 * 60, FECHA = 19 * 60, PASSO = 30;
+const hojeTxt = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Manaus', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
+const BARB = [
+  { id: 'r', nome: 'Rafael', cor: '#00463c', com: 50 },
+  { id: 'd', nome: 'Diego', cor: '#b5462f', com: 45 },
+  { id: 't', nome: 'Thiago', cor: '#3c5a99', com: 40 },
+];
+const COM_PROD = 10, COM_CLUBE = 1800; // % sobre produto · valor fixo por atendimento do clube
+const SERV = [
+  { id: 'c', nome: 'Corte', p: 4000, min: 30 },
+  { id: 'b', nome: 'Barba', p: 3000, min: 30 },
+  { id: 'cb', nome: 'Corte + barba', p: 6000, min: 60 },
+  { id: 's', nome: 'Sobrancelha', p: 1500, min: 30 },
+  { id: 'p', nome: 'Pigmentação', p: 5000, min: 60 },
+  { id: 'i', nome: 'Corte infantil', p: 3500, min: 30 },
+];
+const PROD = [
+  { id: 'pm', nome: 'Pomada modeladora', p: 4500 },
+  { id: 'ob', nome: 'Óleo para barba', p: 3800 },
+  { id: 'sh', nome: 'Shampoo', p: 3200 },
+  { id: 'ce', nome: 'Cerveja long neck', p: 900 },
+  { id: 'rf', nome: 'Refrigerante', p: 600 },
+];
+const CLUBE = { nome: 'Clube Navalha', preco: 12900, usos: 4 };
+const FORMAS = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', clube: 'Clube' };
+const srv = (id) => SERV.find((s) => s.id === id), barb = (id) => BARB.find((b) => b.id === id), prod = (id) => PROD.find((p) => p.id === id);
+
+const CLI0 = [
+  ['João Pedro Lima', '(92) 95555-0101', 3, 'r', 2], ['Marcos Vinícius', '(92) 95555-0102', 12, 'r', null], ['Lucas Andrade', '(92) 95555-0103', 41, 'd', null],
+  ['André Costa', '(92) 95555-0104', 9, 'd', 1], ['Bruno Tavares', '(92) 95555-0105', 52, 't', null], ['Caio Martins', '(92) 95555-0106', 18, 't', 3],
+  ['Daniel Rocha', '(92) 95555-0107', 34, 'r', null], ['Eduardo Nunes', '(92) 95555-0108', 6, 'd', 4], ['Gabriel Fontes', '(92) 95555-0109', 63, 'r', null],
+  ['Henrique Sales', '(92) 95555-0110', 27, 't', null], ['Igor Batista', '(92) 95555-0111', 15, 'd', 2], ['Kevin Moraes', '(92) 95555-0112', 38, 't', null],
+  ['Leonardo Pires', '(92) 95555-0113', 21, 'r', 1], ['Mateus Ribeiro', '(92) 95555-0114', 45, 'd', null], ['Otávio Brito', '(92) 95555-0115', 8, 't', null],
+  ['Paulo Henrique', '(92) 95555-0116', 30, 'r', null],
+];
+// [barbeiro, hora, serviço, cliente(índice) ou null, situação, produtos, forma]
+const AG0 = [
+  ['r', '9:00', 'cb', 0, 'concluido', ['pm'], 'clube'], ['r', '10:00', 'c', 1, 'concluido', [], 'pix'], ['r', '10:30', 'b', 6, 'concluido', [], 'dinheiro'],
+  ['r', '11:00', 'c', 8, 'faltou'], ['r', '13:00', 'c', 12, 'concluido', ['ce'], 'debito'], ['r', '13:30', 'c', 15, 'concluido', [], 'pix'],
+  ['r', '14:00', 'cb', 9, 'atendendo'], ['r', '15:00', 'c', 2, 'confirmado'], ['r', '15:30', 'b', 13, 'agendado'], ['r', '16:30', 'p', 4, 'agendado'], ['r', '18:00', 'c', 11, 'agendado'],
+  ['d', '9:30', 'c', 3, 'concluido', [], 'clube'], ['d', '10:00', 's', 10, 'concluido', [], 'pix'], ['d', '11:00', 'cb', 7, 'concluido', ['ob'], 'clube'],
+  ['d', '13:30', 'i', null, 'concluido', ['rf'], 'dinheiro', 'Arthur (filho do Caio)'], ['d', '14:00', 'c', 14, 'atendendo'], ['d', '14:30', 'c', 5, 'confirmado'],
+  ['d', '16:00', 'cb', 10, 'agendado'], ['d', '17:30', 'c', 3, 'agendado'],
+  ['t', '9:00', 'c', 5, 'concluido', [], 'clube'], ['t', '9:30', 'b', 11, 'concluido', ['sh'], 'credito'], ['t', '12:00', 'c', 14, 'concluido', [], 'pix'],
+  ['t', '14:30', 'cb', 6, 'confirmado'], ['t', '15:30', 'c', 1, 'agendado'], ['t', '17:00', 'c', 13, 'agendado'], ['t', '18:30', 'b', 12, 'agendado'],
+];
+const BLOQ = [['r', '12:00', 60, 'Almoço'], ['d', '12:00', 60, 'Almoço'], ['t', '13:00', 60, 'Almoço']];
+const MES = { r: { at: 162, serv: 794000, prod: 88000 }, d: { at: 148, serv: 701000, prod: 61000 }, t: { at: 131, serv: 598000, prod: 47000 } }; // mês até ontem
+const minDe = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+
+function inicial() {
+  const clientes = CLI0.map(([nome, tel, dias, pref, usos], i) => ({ id: 'c' + i, nome, tel, dias, pref, clube: usos != null, usos: usos ?? 0 }));
+  const ag = [], vendas = [];
+  AG0.forEach(([b, h, s, ci, st, prods, forma, nomeLivre], i) => {
+    const a = { id: 'a' + i, b, ini: minDe(h), s, cli: ci == null ? null : 'c' + ci, nome: nomeLivre ?? CLI0[ci][0], st };
+    ag.push(a);
+    if (st === 'concluido') vendas.push({ id: 'v' + i, ag: a.id, b, hora: a.ini + srv(s).min, forma, desc: 0, itens: [{ t: 's', id: s }, ...prods.map((p) => ({ t: 'p', id: p }))] });
+  });
+  return { clientes, ag, vendas, seq: 100 };
+}
+let S = window.claude?.hot?.data?.ag ? window.claude.hot.data : inicial();
+window.claude?.hot?.snapshot?.(() => S);
+
+/* ---------- contas ---------- */
+function conta(v) {
+  let serv = 0, prodT = 0, com = 0;
+  const b = barb(v.b);
+  for (const it of v.itens) {
+    if (it.t === 's') { const p = v.forma === 'clube' ? 0 : srv(it.id).p; serv += p; com += v.forma === 'clube' ? COM_CLUBE : Math.round(p * b.com / 100); }
+    else { const p = prod(it.id).p; prodT += p; com += Math.round(p * COM_PROD / 100); }
+  }
+  const desc = Math.min(v.desc || 0, serv + prodT);
+  if (desc && serv + prodT) com = Math.max(0, com - Math.round(desc * com / (serv + prodT)));
+  return { serv, prod: prodT, desc, total: serv + prodT - desc, com };
+}
+const porBarb = () => Object.fromEntries(BARB.map((b) => {
+  const vs = S.vendas.filter((v) => v.b === b.id).map(conta);
+  return [b.id, { at: vs.length, serv: vs.reduce((a, x) => a + x.serv, 0), prod: vs.reduce((a, x) => a + x.prod, 0), total: vs.reduce((a, x) => a + x.total, 0), com: vs.reduce((a, x) => a + x.com, 0), clube: S.vendas.filter((v) => v.b === b.id && v.forma === 'clube').length }];
+}));
+const livre = (b, ini, min) => ini >= ABRE && ini + min <= FECHA
+  && !S.ag.some((a) => a.b === b && a.st !== 'faltou' && a.st !== 'cancelado' && ini < a.ini + srv(a.s).min && a.ini < ini + min)
+  && !BLOQ.some(([bb, h, m]) => bb === b && ini < minDe(h) + m && minDe(h) < ini + min);
+
+/* ---------- telas ---------- */
+const app = document.getElementById('app'), modal = document.getElementById('modal');
+let toastT;
+function toast(m) { clearTimeout(toastT); document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); toastT = setTimeout(() => t.remove(), 3200); }
+const fechar = () => { modal.innerHTML = ''; };
+function janela(html, liga) {
+  modal.innerHTML = `<div class="fundo" id="fundo"><div class="jan" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.getElementById('fundo').onclick = (e) => { if (e.target.id === 'fundo' || e.target.closest('[data-fechar]')) fechar(); };
+  liga?.(modal.querySelector('.jan'));
+  modal.querySelector('.jan button, .jan input, .jan select')?.focus();
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+
+const ST = { agendado: 'agendado', confirmado: 'confirmado', atendendo: 'em atendimento', concluido: 'pago', faltou: 'faltou' };
+
+function telaAgenda() {
+  const cols = BARB.length, linhas = (FECHA - ABRE) / PASSO;
+  const pb = porBarb();
+  let g = `<div class="cab"></div>` + BARB.map((b) => `<div class="cab"><span class="av" style="background:${b.cor}">${b.nome[0]}</span><span>${b.nome}<br><span class="nota">${pb[b.id].at} atendido(s) hoje</span></span></div>`).join('');
+  for (let i = 0; i < linhas; i++) {
+    const m = ABRE + i * PASSO;
+    g += `<div class="hr" style="grid-row:${i + 2};grid-column:1">${m % 60 ? '' : hm(m)}</div>`;
+    BARB.forEach((b, j) => { if (livre(b.id, m, PASSO)) g += `<button class="cel" style="grid-row:${i + 2};grid-column:${j + 2}" data-novo="${b.id}:${m}" aria-label="Agendar com ${b.nome} às ${hm(m)}"></button>`; });
+  }
+  for (const [b, h, min, t] of BLOQ) { const j = BARB.findIndex((x) => x.id === b); const r = (minDe(h) - ABRE) / PASSO + 2; g += `<div class="bl bloq" style="grid-row:${r}/span ${min / PASSO};grid-column:${j + 2}"><b>${t}</b></div>`; }
+  for (const a of S.ag.filter((x) => x.st !== 'cancelado')) {
+    const j = BARB.findIndex((x) => x.id === a.b), s = srv(a.s), r = (a.ini - ABRE) / PASSO + 2;
+    const cli = S.clientes.find((c) => c.id === a.cli);
+    g += `<button class="bl ${a.st}" style="grid-row:${r}/span ${Math.max(1, s.min / PASSO)};grid-column:${j + 2}" data-ag="${a.id}"><b>${esc(a.nome)}${cli?.clube ? ' · clube' : ''}</b><small>${hm(a.ini)} · ${s.nome} · ${ST[a.st]}</small></button>`;
+  }
+  const rAgora = (AGORA - ABRE) / PASSO + 2;
+  g += `<div class="agora" style="grid-row:${Math.floor(rAgora)};align-self:start;margin-top:${((rAgora % 1) * 54).toFixed(0)}px"></div>`;
+  const hoje = S.ag.filter((a) => a.st !== 'cancelado' && a.st !== 'faltou').length;
+  const espera = S.ag.filter((a) => a.st === 'atendendo').length;
+  app.innerHTML = `<div class="tit"><div><h2>Agenda de hoje</h2><p>${esc(hojeTxt)} · ${hoje} horários marcados · ${espera} em atendimento agora</p></div>
+    <button class="btn pri" id="bNovo">Novo horário</button></div>
+    <div class="agwrap"><div class="ag" style="grid-template-columns:56px repeat(${cols},minmax(150px,1fr));grid-template-rows:auto repeat(${linhas},54px)">${g}</div></div>
+    <div class="leg"><span class="bl agendado">agendado</span><span class="bl confirmado">confirmado pelo cliente</span><span class="bl atendendo">na cadeira</span><span class="bl concluido">pago</span><span class="bl faltou">faltou</span></div>
+    <p class="nota">Clique num horário vazio para agendar. Clique num atendimento para confirmar, começar, fechar a conta ou marcar falta.</p>`;
+  app.querySelector('#bNovo').onclick = () => novoHorario();
+  app.querySelectorAll('[data-novo]').forEach((c) => c.onclick = () => { const [b, m] = c.dataset.novo.split(':'); novoHorario(b, Number(m)); });
+  app.querySelectorAll('[data-ag]').forEach((c) => c.onclick = () => verAg(c.dataset.ag));
+}
+
+function novoHorario(b = 'r', m = null) {
+  const horas = () => { const out = []; for (let t = ABRE; t < FECHA; t += PASSO) out.push(t); return out; };
+  janela(`<h3>Novo horário</h3><p class="nota">Também dá para o cliente marcar sozinho pelo link (aba Link do cliente).</p>
+    <label class="c" for="nCli">Cliente</label><input type="text" id="nCli" list="nCliL" placeholder="Nome do cliente" autocomplete="off">
+    <datalist id="nCliL">${S.clientes.map((c) => `<option value="${esc(c.nome)}">`).join('')}</datalist>
+    <label class="c" for="nSrv">Serviço</label><select id="nSrv">${SERV.map((s) => `<option value="${s.id}">${s.nome} · ${s.min} min · ${R(s.p)}</option>`).join('')}</select>
+    <label class="c" for="nBarb">Barbeiro</label><select id="nBarb">${BARB.map((x) => `<option value="${x.id}"${x.id === b ? ' selected' : ''}>${x.nome}</option>`).join('')}</select>
+    <label class="c" for="nHora">Horário</label><select id="nHora"></select>
+    <p class="nota" id="nErro"></p>
+    <div class="acoes"><button class="btn" data-fechar>Voltar</button><button class="btn pri" id="nOk">Agendar</button></div>`, (j) => {
+    const sel = j.querySelector('#nHora'), sv = j.querySelector('#nSrv'), bb = j.querySelector('#nBarb');
+    const atual = () => { const min = srv(sv.value).min; const op = horas().filter((t) => t >= AGORA - 20 && livre(bb.value, t, min)); sel.innerHTML = op.length ? op.map((t) => `<option value="${t}"${t === m ? ' selected' : ''}>${hm(t)}</option>`).join('') : '<option value="">Sem horário livre hoje</option>'; };
+    sv.onchange = atual; bb.onchange = atual; atual();
+    j.querySelector('#nOk').onclick = () => {
+      const nome = j.querySelector('#nCli').value.trim();
+      if (!nome) return void (j.querySelector('#nErro').textContent = 'Digite o nome do cliente.');
+      if (!sel.value) return void (j.querySelector('#nErro').textContent = 'Escolha outro barbeiro ou serviço: este não tem horário livre.');
+      agendar(bb.value, Number(sel.value), sv.value, nome, 'agendado'); fechar(); render();
+      toast(`Agendado: ${nome}, ${hm(Number(sel.value))} com ${barb(bb.value).nome}. Lembrete no WhatsApp 2 h antes.`);
+    };
+  });
+}
+function agendar(b, ini, s, nome, st, tel) {
+  let cli = S.clientes.find((c) => c.nome.toLowerCase() === nome.toLowerCase());
+  if (!cli) { cli = { id: 'c' + (++S.seq), nome, tel: tel || '', dias: 0, pref: b, clube: false, usos: 0, novo: true }; S.clientes.push(cli); }
+  S.ag.push({ id: 'a' + (++S.seq), b, ini, s, cli: cli.id, nome: cli.nome, st });
+}
+
+function verAg(id) {
+  const a = S.ag.find((x) => x.id === id), s = srv(a.s), b = barb(a.b), cli = S.clientes.find((c) => c.id === a.cli);
+  const v = S.vendas.find((x) => x.ag === id);
+  const botoes = {
+    agendado: `<button class="btn" data-st="faltou">Faltou</button><button class="btn" data-st="cancelado">Desmarcar</button><button class="btn" data-st="confirmado">Cliente confirmou</button><button class="btn pri" data-st="atendendo">Começar</button>`,
+    confirmado: `<button class="btn" data-st="faltou">Faltou</button><button class="btn" data-st="cancelado">Desmarcar</button><button class="btn pri" data-st="atendendo">Começar</button>`,
+    atendendo: `<button class="btn" data-st="confirmado">Voltar para a fila</button><button class="btn pri" id="bConta">Fechar a conta</button>`,
+    faltou: `<button class="btn" data-st="agendado">Desfazer falta</button>`,
+    concluido: '',
+  }[a.st];
+  const cv = v && conta(v);
+  janela(`<h3>${esc(a.nome)}</h3><p class="nota">${hm(a.ini)} às ${hm(a.ini + s.min)} · ${s.nome} · ${b.nome} · <span class="tag${a.st === 'atendendo' ? ' cor' : a.st === 'confirmado' ? ' lim' : ''}">${ST[a.st]}</span></p>
+    ${cli ? `<div class="lista"><div class="it"><span>Telefone</span><b>${esc(cli.tel || '—')}</b></div><div class="it"><span>Última visita antes de hoje</span><b>${cli.novo ? 'cliente novo' : `há ${cli.dias} dias`}</b></div>
+      ${cli.clube ? `<div class="it"><span>${CLUBE.nome}</span><b>${cli.usos} de ${CLUBE.usos} usos restantes</b></div>` : ''}</div>` : ''}
+    ${cv ? `<div class="lista">${v.itens.map((it) => `<div class="it"><span>${it.t === 's' ? srv(it.id).nome : prod(it.id).nome}</span><b class="num">${it.t === 's' && v.forma === 'clube' ? 'clube' : R(it.t === 's' ? srv(it.id).p : prod(it.id).p)}</b></div>`).join('')}
+      <div class="it"><span>Pago em ${FORMAS[v.forma]}</span><b class="num">${R(cv.total)}</b></div><div class="it"><span>Comissão de ${b.nome}</span><b class="num">${R(cv.com)}</b></div></div>` : ''}
+    <div class="acoes"><button class="btn" data-fechar>Fechar</button>${botoes}</div>`, (j) => {
+    j.querySelectorAll('[data-st]').forEach((x) => x.onclick = () => {
+      a.st = x.dataset.st; fechar(); render();
+      toast({ faltou: `${a.nome} marcado como falta. Fica no histórico do cliente.`, cancelado: 'Horário liberado na agenda.', atendendo: `${a.nome} na cadeira de ${b.nome}.`, confirmado: 'Confirmado.', agendado: 'Falta desfeita.' }[a.st]);
+    });
+    j.querySelector('#bConta')?.addEventListener('click', () => fecharConta(a));
+  });
+}
+
+function fecharConta(a) {
+  const cli = S.clientes.find((c) => c.id === a.cli);
+  const v = { id: 'v' + (++S.seq), ag: a.id, b: a.b, hora: AGORA, forma: cli?.clube && cli.usos > 0 && ['c', 'b', 'cb'].includes(a.s) ? 'clube' : 'pix', desc: 0, itens: [{ t: 's', id: a.s }] };
+  const b = barb(a.b);
+  const desenha = (j) => {
+    const c = conta(v), podeClube = cli?.clube && cli.usos > 0 && ['c', 'b', 'cb'].includes(a.s);
+    j.innerHTML = `<h3>Conta de ${esc(a.nome)}</h3><p class="nota">${b.nome} · comanda aberta às ${hm(a.ini)}</p>
+      <div class="lista">${v.itens.map((it, i) => `<div class="it"><span>${it.t === 's' ? srv(it.id).nome : prod(it.id).nome}</span><span><b class="num">${it.t === 's' && v.forma === 'clube' ? 'clube' : R(it.t === 's' ? srv(it.id).p : prod(it.id).p)}</b>${i ? ` <button data-tira="${i}" aria-label="Tirar">tirar</button>` : ''}</span></div>`).join('')}</div>
+      <label class="c">Adicionar</label><div class="add">${SERV.filter((s) => s.id !== a.s).slice(0, 3).map((s) => `<button class="chip" data-add="s:${s.id}">+ ${s.nome}</button>`).join('')}${PROD.map((p) => `<button class="chip" data-add="p:${p.id}">+ ${p.nome}</button>`).join('')}</div>
+      <label class="c">Pagamento</label><div class="add">${Object.entries(FORMAS).filter(([k]) => k !== 'clube' || podeClube).map(([k, t]) => `<button class="chip${v.forma === k ? ' on' : ''}" data-forma="${k}">${t}${k === 'clube' ? ` (resta ${cli.usos})` : ''}</button>`).join('')}</div>
+      <div class="tot"><span>Total</span><span class="num">${R(c.total)}</span></div>
+      <p class="nota">Comissão de ${b.nome}: <b>${R(c.com)}</b> (${v.forma === 'clube' ? `${R(COM_CLUBE)} por atendimento do clube` : `${b.com}% do serviço`}${c.prod ? ` + ${COM_PROD}% dos produtos` : ''}).</p>
+      <div class="acoes"><button class="btn" data-fechar>Voltar</button><button class="btn pri" id="bPagar">Receber ${R(c.total)}</button></div>`;
+    j.querySelectorAll('[data-add]').forEach((x) => x.onclick = () => { const [t, id] = x.dataset.add.split(':'); v.itens.push({ t, id }); desenha(j); });
+    j.querySelectorAll('[data-tira]').forEach((x) => x.onclick = () => { v.itens.splice(Number(x.dataset.tira), 1); desenha(j); });
+    j.querySelectorAll('[data-forma]').forEach((x) => x.onclick = () => { v.forma = x.dataset.forma; desenha(j); });
+    j.querySelector('#bPagar').onclick = () => {
+      S.vendas.push(v); a.st = 'concluido';
+      if (v.forma === 'clube' && cli) cli.usos -= 1;
+      if (cli) { cli.dias = 0; cli.novo = false; }
+      fechar(); render(); toast(`Recebido ${R(c.total)} de ${a.nome}. Comissão de ${b.nome}: ${R(c.com)}.`);
+    };
+  };
+  janela('', desenha);
+}
+
+function telaComissoes() {
+  const pb = porBarb(), max = Math.max(...BARB.map((b) => MES[b.id].serv + MES[b.id].prod + pb[b.id].serv + pb[b.id].prod));
+  const linhas = BARB.map((b) => {
+    const h = pb[b.id], m = MES[b.id];
+    const comMes = Math.round(m.serv * b.com / 100 + m.prod * COM_PROD / 100) + h.com;
+    const fat = m.serv + m.prod + h.serv + h.prod;
+    return { b, h, at: m.at + h.at, fat, comMes };
+  });
+  app.innerHTML = `<div class="tit"><div><h2>Comissões</h2><p>Calculadas sozinhas a cada conta fechada. Regras desta demonstração: Rafael ${barb('r').com}%, Diego ${barb('d').com}% e Thiago ${barb('t').com}% do serviço; ${COM_PROD}% dos produtos; ${R(COM_CLUBE)} por atendimento do clube.</p></div></div>
+    <div class="kpis">${linhas.map((l) => `<div class="card kpi"><span>${l.b.nome} · hoje</span><b class="num">${R(l.h.com)}</b><span>${l.h.at} atendimento(s) · ${l.h.clube} pelo clube</span></div>`).join('')}</div>
+    <div class="card"><h3>No mês (até agora)</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Barbeiro</th><th class="r">Atendimentos</th><th>Faturou</th><th class="r">Comissão</th></tr></thead><tbody>
+    ${linhas.map((l) => `<tr><td><b>${l.b.nome}</b></td><td class="r num">${l.at}</td><td><span class="num">${R(l.fat)}</span><div class="barra"><i style="width:${(l.fat / max * 100).toFixed(1)}%"></i></div></td><td class="r num"><b>${R(l.comMes)}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="nota">No sistema real, as regras ficam configuráveis por barbeiro: percentual por serviço, valor fixo, cadeira alugada ou desconto da taxa da maquininha. Vale combinar antes com a barbearia.</p></div>`;
+}
+
+let filtroCli = 'sumidos', buscaCli = '';
+function telaClientes() {
+  const lista = S.clientes.filter((c) => (filtroCli === 'todos' || (filtroCli === 'sumidos' ? c.dias >= 30 : c.clube)) && c.nome.toLowerCase().includes(buscaCli.toLowerCase())).sort((a, b) => b.dias - a.dias);
+  const sumidos = S.clientes.filter((c) => c.dias >= 30).length;
+  app.innerHTML = `<div class="tit"><div><h2>Clientes</h2><p>${S.clientes.length} clientes · ${sumidos} não aparecem há mais de 30 dias</p></div></div>
+    <div class="filtros">${[['sumidos', 'Sumidos há 30+ dias'], ['clube', 'Do clube'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip${filtroCli === k ? ' on' : ''}" data-f="${k}">${t}</button>`).join('')}
+    <input type="search" id="bCli" placeholder="Buscar cliente" value="${esc(buscaCli)}" style="max-width:260px"></div>
+    <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Telefone</th><th>Último corte</th><th>Prefere</th><th></th></tr></thead><tbody>
+    ${lista.map((c) => `<tr><td><b>${esc(c.nome)}</b>${c.clube ? ' <span class="tag lim">clube</span>' : ''}</td><td class="num">${esc(c.tel)}</td>
+      <td>${c.dias === 0 ? 'hoje' : `há ${c.dias} dias`}${c.dias >= 30 ? ' <span class="tag cor">sumido</span>' : ''}</td><td>${barb(c.pref).nome}</td>
+      <td class="r"><button class="btn peq" data-zap="${c.id}">Mensagem</button></td></tr>`).join('') || '<tr><td colspan="5" class="nota">Ninguém nesse filtro.</td></tr>'}
+    </tbody></table></div></div>
+    <p class="nota">No sistema real, o lembrete de horário e o "faz tempo que você não vem" podem sair automáticos pelo WhatsApp (tem custo por mensagem, a levantar).</p>`;
+  app.querySelectorAll('[data-f]').forEach((x) => x.onclick = () => { filtroCli = x.dataset.f; render(); });
+  const bc = app.querySelector('#bCli'); bc.oninput = () => { buscaCli = bc.value; const p = bc.selectionStart; render(); const n = app.querySelector('#bCli'); n.focus(); n.setSelectionRange(p, p); };
+  app.querySelectorAll('[data-zap]').forEach((x) => x.onclick = () => {
+    const c = S.clientes.find((k) => k.id === x.dataset.zap), pn = c.nome.split(' ')[0];
+    const txt = c.dias >= 30 ? `Fala, ${pn}! Aqui é da Barbearia Navalha. Faz ${c.dias} dias do seu último corte com o ${barb(c.pref).nome}. Bora dar um trato? Escolha o horário aqui: navalha.exemplo/agendar`
+      : `Fala, ${pn}! Aqui é da Barbearia Navalha. Quando quiser, é só marcar seu horário com o ${barb(c.pref).nome} por aqui: navalha.exemplo/agendar`;
+    janela(`<h3>Mensagem para ${esc(c.nome)}</h3><p class="nota">${esc(c.tel)}</p><div class="msg" id="zTxt">${esc(txt)}</div>
+      <div class="acoes"><button class="btn" data-fechar>Fechar</button><button class="btn pri" id="zCop">Copiar mensagem</button></div>`, (j) => {
+      j.querySelector('#zCop').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Mensagem copiada. Cole no WhatsApp do cliente.'); } catch { toast('Não deu para copiar aqui: selecione o texto e copie.'); } };
+    });
+  });
+}
+
+function telaClube() {
+  const membros = S.clientes.filter((c) => c.clube);
+  const receita = membros.length * CLUBE.preco;
+  const usados = membros.reduce((a, c) => a + (CLUBE.usos - c.usos), 0);
+  app.innerHTML = `<div class="tit"><div><h2>${CLUBE.nome}</h2><p>Assinatura mensal: ${R(CLUBE.preco)} por ${CLUBE.usos} cortes ou barbas no mês. Valores de exemplo.</p></div></div>
+    <div class="kpis"><div class="card kpi forte"><span>Receita garantida por mês</span><b class="num">${R(receita)}</b><span>${membros.length} assinantes</span></div>
+    <div class="card kpi"><span>Usos neste mês</span><b class="num">${usados} de ${membros.length * CLUBE.usos}</b><span>quem usa pouco é lucro; quem usa tudo volta sempre</span></div>
+    <div class="card kpi"><span>Comissão por uso</span><b class="num">${R(COM_CLUBE)}</b><span>valor fixo para o barbeiro</span></div></div>
+    <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Assinante</th><th>Usos no mês</th><th>Último corte</th><th>Renova</th></tr></thead><tbody>
+    ${membros.map((c, i) => `<tr><td><b>${esc(c.nome)}</b></td><td><span class="num">${CLUBE.usos - c.usos} de ${CLUBE.usos}</span><div class="barra"><i style="width:${((CLUBE.usos - c.usos) / CLUBE.usos * 100)}%"></i></div></td><td>${c.dias === 0 ? 'hoje' : `há ${c.dias} dias`}</td><td>dia ${[5, 10, 12, 15, 20, 25, 28][i % 7]}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="nota">No sistema real: cobrança recorrente no Pix ou no cartão, aviso de pagamento atrasado e bloqueio automático do uso.</p></div>`;
+}
+
+function telaPainel() {
+  const pb = porBarb(), vs = S.vendas.map(conta);
+  const fat = vs.reduce((a, x) => a + x.total, 0), at = S.vendas.length;
+  const total = BARB.length * (FECHA - ABRE) - BLOQ.reduce((a, b) => a + b[2], 0);
+  const ocup = S.ag.filter((a) => !['cancelado', 'faltou'].includes(a.st)).reduce((a, x) => a + srv(x.s).min, 0);
+  const faltas = S.ag.filter((a) => a.st === 'faltou').length;
+  const prodT = vs.reduce((a, x) => a + x.prod, 0);
+  const formas = Object.keys(FORMAS).map((k) => [k, S.vendas.filter((v) => v.forma === k).map(conta).reduce((a, x) => a + x.total, 0), S.vendas.filter((v) => v.forma === k).length]);
+  const maxB = Math.max(1, ...BARB.map((b) => pb[b.id].total));
+  const proximos = [];
+  for (let t = Math.ceil(AGORA / PASSO) * PASSO; t < FECHA && proximos.length < 6; t += PASSO) for (const b of BARB) if (livre(b.id, t, PASSO) && proximos.length < 6) proximos.push(`${hm(t)} · ${b.nome}`);
+  app.innerHTML = `<div class="tit"><div><h2>Hoje até agora: ${R(fat)}</h2><p>${at} atendimentos pagos · agenda ${Math.round(ocup / total * 100)}% ocupada · ${faltas} falta(s)</p></div></div>
+    <div class="kpis"><div class="card kpi forte"><span>Faturamento</span><b class="num">${R(fat)}</b><span>serviços e produtos</span></div>
+    <div class="card kpi"><span>Ticket médio</span><b class="num">${R(at ? Math.round(fat / at) : 0)}</b></div>
+    <div class="card kpi"><span>Produtos vendidos</span><b class="num">${R(prodT)}</b><span>pomada, óleo, bebida</span></div>
+    <div class="card kpi"><span>Comissões do dia</span><b class="num">${R(BARB.reduce((a, b) => a + pb[b.id].com, 0))}</b></div></div>
+    <div class="grade"><div class="card"><h3>Por barbeiro</h3>${BARB.map((b) => `<div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><span>${b.nome} · ${pb[b.id].at} atend.</span><b class="num">${R(pb[b.id].total)}</b></div><div class="barra"><i style="width:${(pb[b.id].total / maxB * 100).toFixed(1)}%"></i></div></div>`).join('')}</div>
+    <div class="card"><h3>Como pagaram</h3>${formas.map(([k, v, n]) => `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>${FORMAS[k]} <span class="nota">(${n})</span></span><b class="num">${k === 'clube' ? `${n} uso(s)` : R(v)}</b></div>`).join('')}</div>
+    <div class="card"><h3>Horários livres ainda hoje</h3><p class="nota">Bom para mandar no status do WhatsApp.</p><div class="add" style="margin-top:8px">${proximos.map((p) => `<span class="tag">${p}</span>`).join('') || '<span class="nota">Agenda cheia.</span>'}</div></div></div>`;
+}
+
+/* link do cliente */
+const B = { passo: 1, s: null, b: null, t: null, nome: '', tel: '' };
+function telaAgendar() {
+  const s = B.s && srv(B.s);
+  const horas = [];
+  if (s) for (let t = Math.ceil((AGORA + 10) / PASSO) * PASSO; t + s.min <= FECHA; t += PASSO) { const quem = B.b === 'q' ? BARB.find((b) => livre(b.id, t, s.min)) : (livre(B.b, t, s.min) && barb(B.b)); if (quem) horas.push([t, quem.id]); }
+  const cab = `<header><b>Barbearia Navalha</b><span>Agende seu horário · exemplo</span></header>`;
+  let corpo = '';
+  if (B.passo === 1) corpo = `<div class="passo"><h4>1. Qual serviço?</h4>${SERV.map((x) => `<button class="op${B.s === x.id ? ' on' : ''}" data-s="${x.id}"><span>${x.nome}<br><small style="color:#5b6b65">${x.min} min</small></span><b>${R(x.p)}</b></button>`).join('')}</div>`;
+  if (B.passo === 2) corpo = `<div class="passo"><button class="voltar" data-v="1">‹ Voltar</button><h4>2. Com quem?</h4>${[...BARB, { id: 'q', nome: 'Qualquer um', cor: '#5b6b65' }].map((x) => `<button class="op${B.b === x.id ? ' on' : ''}" data-b="${x.id}"><span style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${x.cor}">${x.nome[0]}</span>${x.nome}</span><span>›</span></button>`).join('')}</div>`;
+  if (B.passo === 3) corpo = `<div class="passo"><button class="voltar" data-v="2">‹ Voltar</button><h4>3. Hoje, que horas?</h4>
+    ${horas.length ? `<div class="horas">${horas.map(([t]) => `<button data-t="${t}" class="${B.t === t ? 'on' : ''}">${hm(t)}</button>`).join('')}</div>` : '<p>Sem horário livre hoje com esse barbeiro. Tente "Qualquer um".</p>'}
+    <p style="font-size:13px;color:#5b6b65;margin:4px 0">Só aparecem os horários livres de verdade na agenda.</p></div>`;
+  if (B.passo === 4) corpo = `<div class="passo"><button class="voltar" data-v="3">‹ Voltar</button><h4>4. Seus dados</h4>
+    <p style="margin:0">${s.nome} · ${hm(B.t)} · ${barb(B.bFinal).nome}</p>
+    <label class="c" for="aNome">Nome</label><input type="text" id="aNome" value="${esc(B.nome)}" autocomplete="name">
+    <label class="c" for="aTel">WhatsApp</label><input type="tel" id="aTel" value="${esc(B.tel)}" placeholder="(92) 9 0000-0000" autocomplete="tel">
+    <p id="aErro" style="color:#c2412c;font-size:14px;margin:0"></p>
+    <button class="btn pri" id="aOk" style="margin-top:8px">Confirmar horário</button></div>`;
+  if (B.passo === 5) corpo = `<div class="ok"><div class="sinal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00463c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+    <h3 style="font-size:22px">Horário marcado!</h3><p>${esc(B.nome)}, te esperamos hoje às ${hm(B.t)} com o ${barb(B.bFinal).nome}.</p><p style="font-size:14px;color:#5b6b65">Você recebe um lembrete no WhatsApp 2 horas antes.</p>
+    <button class="btn" id="aNovo">Marcar outro</button></div>`;
+  app.innerHTML = `<div class="cliente"><div class="fone"><div class="tela">${cab}${corpo}</div></div>
+    <div><h2>O cliente marca sozinho</h2><p class="nota">Um link no Instagram, no WhatsApp e no Google. O horário cai direto na agenda do barbeiro, sem ligação e sem mensagem para responder.</p>
+    <ol class="pq"><li>Escolhe o serviço e vê o preço.</li><li>Escolhe o barbeiro, ou "qualquer um".</li><li>Só vê horários livres de verdade.</li><li>Deixa nome e WhatsApp e recebe a confirmação.</li></ol>
+    <p class="nota" style="margin-top:16px">Experimente: marque um horário aqui e depois abra a aba Agenda.</p>
+    <a class="btn" href="#agenda" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:4px">Ver a agenda</a></div></div>`;
+  const t = app.querySelector('.tela');
+  t.querySelectorAll('[data-s]').forEach((x) => x.onclick = () => { B.s = x.dataset.s; B.t = null; B.passo = 2; render(); });
+  t.querySelectorAll('[data-b]').forEach((x) => x.onclick = () => { B.b = x.dataset.b; B.t = null; B.passo = 3; render(); });
+  t.querySelectorAll('[data-t]').forEach((x) => x.onclick = () => { B.t = Number(x.dataset.t); B.bFinal = horas.find(([h]) => h === B.t)[1]; B.passo = 4; render(); });
+  t.querySelectorAll('[data-v]').forEach((x) => x.onclick = () => { B.passo = Number(x.dataset.v); render(); });
+  t.querySelector('#aOk')?.addEventListener('click', () => {
+    B.nome = t.querySelector('#aNome').value.trim(); B.tel = t.querySelector('#aTel').value.trim();
+    if (B.nome.length < 2) return void (t.querySelector('#aErro').textContent = 'Digite seu nome.');
+    if (B.tel.replace(/\D/g, '').length < 10) return void (t.querySelector('#aErro').textContent = 'Digite o WhatsApp com DDD.');
+    if (!livre(B.bFinal, B.t, srv(B.s).min)) { B.passo = 3; render(); return toast('Esse horário acabou de ser ocupado. Escolha outro.'); }
+    agendar(B.bFinal, B.t, B.s, B.nome, 'confirmado', B.tel); B.passo = 5; render();
+  });
+  t.querySelector('#aNovo')?.addEventListener('click', () => { Object.assign(B, { passo: 1, s: null, b: null, t: null, nome: '', tel: '' }); render(); });
+}
+
+const TELAS = { agenda: telaAgenda, comissoes: telaComissoes, clientes: telaClientes, clube: telaClube, painel: telaPainel, agendar: telaAgendar };
+function render() {
+  const h = location.hash.slice(1), v = TELAS[h] ? h : 'agenda';
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  TELAS[v]();
+}
+addEventListener('hashchange', () => { fechar(); render(); });
+render();
+}
+</script>
+</body>
+</html>
